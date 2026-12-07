@@ -49,7 +49,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; overscroll-behavior-y: none; }   /* evita "puxar para recarregar" no celular durante o teste */
 body {
   font-family: var(--font);
   color: var(--on-surface);

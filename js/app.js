@@ -1085,9 +1085,13 @@ function interativo(el) { return el.closest('button, a, input, label, select, te
 
 function init() {
   const dev = $('#device');
+  let rotulo = null, rotuloT = 0;   // tocar num <label> gera um 2º clique sintético no <input>: não contar duas vezes
   dev.addEventListener('click', (ev) => {
     const alvo = interativo(ev.target);
-    if (window.Teste) window.Teste.toque(alvo, ev.target);
+    const lab = ev.target.closest('label');
+    const sintetico = ev.target.tagName === 'INPUT' && lab && lab === rotulo && ev.timeStamp - rotuloT < 500;
+    if (lab && ev.target.tagName !== 'INPUT') { rotulo = lab; rotuloT = ev.timeStamp; } else rotulo = null;
+    if (window.Teste && !sintetico) window.Teste.toque(alvo, ev.target);
     const el = ev.target.closest('[data-act]');
     if (!el || !dev.contains(el)) return;
     if (el.getAttribute('aria-disabled') === 'true' && el.dataset.act !== 'cidade') return;
