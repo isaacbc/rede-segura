@@ -142,6 +142,34 @@ function montarFormulario() {
   form.addParagraphTextItem().setTitle('Quer deixar mais algum comentário?');
 }
 
+/* ============ Ajustes depois da montagem: escolha "ajustarFormulario" e clique em ▶ Executar ============
+   1. Dá título aos 26 itens do UEQ do modelo (eram escalas sem título: viravam "Coluna 12…37" nas respostas).
+   2. Põe a seção "Para terminar" antes de "Chegamos ao final!" (do modelo).
+   3. Remove a pergunta repetida "Quer deixar mais algum comentário?" (o modelo já tem uma no final).
+   Pode rodar mais de uma vez: o que já estiver ajustado fica como está. */
+function ajustarFormulario() {
+  const form = FormApp.openById(FORM_ID);
+  let n = 0;
+  form.getItems(FormApp.ItemType.SCALE).forEach(it => {
+    const s = it.asScaleItem();
+    if (s.getUpperBound() !== 7) return;                 // só os itens do UEQ (1–7)
+    n++;
+    if (!it.getTitle().trim()) s.setTitle(n + '. ' + s.getLeftLabel().trim() + ' ↔ ' + s.getRightLabel().trim());
+  });
+  const repetida = form.getItems().find(it => it.getTitle() === 'Quer deixar mais algum comentário?');
+  if (repetida) form.deleteItem(repetida);
+  const itens = form.getItems();
+  const iFinal = itens.findIndex(it => it.getType() === FormApp.ItemType.PAGE_BREAK && it.getTitle().trim() === 'Chegamos ao final!');
+  const iPT = itens.findIndex(it => it.getType() === FormApp.ItemType.PAGE_BREAK && it.getTitle() === 'Para terminar');
+  if (iFinal >= 0 && iPT > iFinal) {
+    let fimPT = iPT + 1;                                 // a seção vai até a próxima quebra ou o fim
+    while (fimPT < itens.length && itens[fimPT].getType() !== FormApp.ItemType.PAGE_BREAK) fimPT++;
+    for (let k = 0; k < fimPT - iPT; k++) form.moveItem(iPT + k, iFinal + k);
+  }
+  listarFormulario();
+  Logger.log('UEQ: ' + n + ' itens; seção final reordenada: ' + (iFinal >= 0 && iPT > iFinal));
+}
+
 /* Se uma execução anterior parou no meio, as seções novas ficaram no FIM do formulário, a partir do
    cabeçalho do TCLE. Apaga só esse trecho final; não mexe nas perguntas do modelo (SUS/UEQ). */
 function removerTentativaIncompleta(form) {
