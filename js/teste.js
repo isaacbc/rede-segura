@@ -177,9 +177,10 @@ function modoParticipante() {
     }
     if (terminou) document.querySelector('.cartao-tarefa')?.remove();
     if (comecou) { window.App.reset(); reg('inicio_tarefa', novo.tarefa); reg('tela', 'H01'); cartao(novo.tarefa, true); }
-    else if (novo.tarefa && novo.cseq !== ant.cseq) { cartao(novo.tarefa, false); reg('mostrou_cartao', novo.tarefa); }
+    else if (novo.tarefa && novo.cseq && novo.cseq !== ant.cseq) { cartao(novo.tarefa, false); reg('mostrou_cartao', novo.tarefa); }
     if (novo.online !== window.App.online) { window.App.setOnline(novo.online); reg('simulacao', novo.online ? 'online' : 'offline'); }
-    if (novo.lseq !== ant.lseq) { window.App.bloquear(true); reg('simulacao', 'reabrir_app'); }
+    // lseq 0 = sessão nova no painel, não é "reabrir"
+    if (novo.lseq && novo.lseq !== ant.lseq) { window.App.bloquear(true); reg('simulacao', 'reabrir_app'); }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -251,6 +252,7 @@ function painelModerador(remoto) {
     try {
       const r = await apiGet({ acao: 'eventos', p: sessao.participante, desde: c.total });
       if (!r || !r.ok) return;
+      if (r.total < c.total) { c.total = 0; return buscarEventos(); }   // planilha foi limpa: relê do início
       const vistos = new Set(c.eventos.map(e => e.id));
       for (const e of r.eventos || []) if (e.origem === 'participante' && !vistos.has(e.id)) { c.eventos.push(e); vistos.add(e.id); }
       c.total = r.total;
@@ -426,7 +428,7 @@ function painelModerador(remoto) {
     if (m === 'reset') window.App.reset();
     if (m === 'exp') exportar();
     if (m === 'copiar') { navigator.clipboard?.writeText(linkParticipante()); b.textContent = 'Copiado'; return; }
-    if (m === 'limpar' && confirm('Apagar todos os dados desta sessão do navegador? Exporte antes se precisar.')) { sessao = novaSessao(); atual = null; salvar(); }
+    if (m === 'limpar' && confirm('Apagar todos os dados desta sessão do navegador? Exporte antes se precisar.')) { sessao = novaSessao(); atual = null; salvar(); enviarEstado(); }   // remoto: o celular também volta ao estado vazio
     painel();
   });
   el.addEventListener('change', (e) => {
