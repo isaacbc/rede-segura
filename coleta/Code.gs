@@ -87,6 +87,7 @@ const TCLE = [
 
 function montarFormulario() {
   const form = FormApp.openById(FORM_ID);
+  removerTentativaIncompleta(form);
   const originais = form.getItems();
   if (originais.some(i => i.getTitle() === 'Código do participante')) throw new Error('O formulário já foi montado (já existe "Código do participante"). Nada foi alterado.');
 
@@ -130,7 +131,7 @@ function montarFormulario() {
   if (!originais.length || originais[0].getType() !== FormApp.ItemType.PAGE_BREAK) {
     add(form.addPageBreakItem().setTitle('Sobre a experiência').setHelpText('Pense em tudo o que você fez no aplicativo hoje. Responda com a primeira impressão, sem pensar muito. Não há resposta certa.'));
   }
-  frente.forEach((item, i) => form.moveItem(item, i));
+  frente.forEach((item, i) => form.moveItem(item.getIndex(), i));   // moveItem aceita (índice, índice)
 
   // Seção final · Para terminar
   form.addPageBreakItem().setTitle('Para terminar');
@@ -139,6 +140,16 @@ function montarFormulario() {
   form.addMultipleChoiceItem().setTitle('Se o Rede Segura existisse de verdade, você usaria?').setChoiceValues(['Sim', 'Talvez', 'Não', 'Não se aplica a mim']);
   form.addMultipleChoiceItem().setTitle('Você indicaria para alguém?').setChoiceValues(['Sim', 'Talvez', 'Não']);
   form.addParagraphTextItem().setTitle('Quer deixar mais algum comentário?');
+}
+
+/* Se uma execução anterior parou no meio, as seções novas ficaram no FIM do formulário, a partir do
+   cabeçalho do TCLE. Apaga só esse trecho final; não mexe nas perguntas do modelo (SUS/UEQ). */
+function removerTentativaIncompleta(form) {
+  const itens = form.getItems();
+  const i = itens.findIndex(it => it.getType() === FormApp.ItemType.SECTION_HEADER && it.getTitle() === 'Termo de consentimento livre e esclarecido');
+  if (i <= 0) return;                     // não existe, ou já está no começo (formulário montado)
+  for (let k = itens.length - 1; k >= i; k--) form.deleteItem(k);
+  Logger.log('Removidos ' + (itens.length - i) + ' itens de uma execução incompleta.');
 }
 
 function ligarRespostas() {
