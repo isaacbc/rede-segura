@@ -191,14 +191,14 @@ function cardLugar(l, opts = {}) {
     <div class="meta">${l.resumo}</div>
     ${l.oferece?.length ? `<div class="ofer-title">Oferece</div><div class="chips">${l.oferece.map(o => `<span class="mini-chip">${o}</span>`).join('')}</div>` : `<div class="meta">Oferece: nada informado ainda</div>`}</div>`;
 }
-function mapa(lista, sel, altura) {
+function mapa(lista, sel) {
   const pins = lista.filter(l => l.pos).map(l => {
     const cls = l.tipo === 'sus' ? 'sus' : l.tipo === 'ong' ? 'ong' : '';
     const i = l.tipo === 'sus' ? 'add_box' : l.tipo === 'ong' ? 'groups' : 'person';
     return `<button class="pin ${cls} ${sel === l.id ? 'sel' : ''}" style="left:${l.pos.x}px;top:${l.pos.y}px" data-act="pino" data-id="${l.id}" aria-label="${esc(l.nome)}">${ic(i, 'fill')}</button>`;
   }).join('');
   const selL = lista.find(l => l.id === sel);
-  return `<div class="map" style="height:${altura}px" data-act="mapa-fundo">
+  return `<div class="map" data-act="mapa-fundo">
     <div class="block" style="left:0;top:0;width:412px;height:600px"></div>
     <div class="park" style="left:236px;top:40px;width:140px;height:110px"></div>
     <div class="water" style="left:0;top:330px;width:150px;height:300px"></div>
@@ -285,7 +285,7 @@ SCREENS.H03 = {
         <div class="btn-row" style="justify-content:center">${S.filtros.dist < 50 ? `<button class="btn tonal" data-act="ampliar">Ampliar para 50 km</button>` : `<button class="btn tonal" data-act="limpar-filtros">Limpar filtros</button>`}<button class="btn outlined neutral" data-act="contribuir">${ic('add')}Adicionar</button></div></div>`;
     } else if (S.modo === 'mapa') {
       const sel = lista.find(l => l.id === S.mapaSel) ? S.mapaSel : null;
-      return `${head}<div class="scroll" style="overflow:hidden;margin-top:8px">${mapa(lista, sel, 560)}</div>${navbar('buscar')}`;
+      return `${head}<div class="scroll map-wrap" style="margin-top:8px">${mapa(lista, sel)}</div>${navbar('buscar')}`;
     } else {
       corpo = lista.map(l => cardLugar(l)).join('') +
         `<div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:16px"><span class="t-body-m muted">Não encontrou?</span><button class="btn text" data-act="contribuir">${ic('add')}Adicionar serviço ao mapa</button></div>`;
@@ -304,7 +304,7 @@ SCREENS.H04 = {
     <form class="searchrow" data-submit="buscar" role="search">${raiz ? '<span style="width:12px"></span>' : `<button type="button" class="icon-btn" data-act="back" aria-label="Voltar">${ic('arrow_back')}</button>`}
       <label class="searchbar">${ic('search')}<input name="q" placeholder="Buscar no mapa" autocomplete="off" enterkeyhint="search"></label></form>
     <div style="padding:12px 16px 8px" class="t-body-m muted">${lista.length} serviços perto de você · ${S.cidade}</div>
-    <div class="scroll" style="overflow:hidden">${mapa(lista, sel, 640)}</div>${navbar('mapa')}`;
+    <div class="scroll map-wrap">${mapa(lista, sel)}</div>${navbar('mapa')}`;
   }
 };
 

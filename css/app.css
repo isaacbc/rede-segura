@@ -427,6 +427,9 @@ label.list-row { cursor: pointer; }
 .pin:hover { transform: scale(1.08); }
 .pin.sel { transform: scale(1.2); box-shadow: 0 0 0 4px rgba(0,106,96,.35), var(--shadow-1); z-index: 2; }
 .me { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #1e6ee8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(30,110,232,.18); }
+/* o mapa ocupa toda a altura disponível, para o card de baixo nunca ficar cortado em telas baixas */
+.screen .scroll.map-wrap { overflow: hidden; display: flex; flex-direction: column; }
+.map-wrap .map { flex: 1; min-height: 0; }
 .map-card { position: absolute; left: 16px; right: 16px; bottom: 12px; box-shadow: var(--shadow-3); }
 
 /* ---------- Overlays ---------- */
