@@ -170,6 +170,16 @@ function ajustarFormulario() {
   Logger.log('UEQ: ' + n + ' itens; seção final reordenada: ' + (iFinal >= 0 && iPT > iFinal));
 }
 
+/* Restaura o texto do TCLE na descrição do primeiro bloco do formulário. Escolha "restaurarTCLE" › ▶ Executar. */
+function restaurarTCLE() {
+  const form = FormApp.openById(FORM_ID);
+  const it = form.getItems(FormApp.ItemType.SECTION_HEADER).find(i => i.getTitle() === 'Termo de consentimento livre e esclarecido');
+  if (!it) throw new Error('Bloco do TCLE não encontrado.');
+  it.asSectionHeaderItem().setHelpText(TCLE);
+  listarFormulario();
+  Logger.log('TCLE restaurado (' + TCLE.length + ' caracteres).');
+}
+
 /* Se uma execução anterior parou no meio, as seções novas ficaram no FIM do formulário, a partir do
    cabeçalho do TCLE. Apaga só esse trecho final; não mexe nas perguntas do modelo (SUS/UEQ). */
 function removerTentativaIncompleta(form) {
