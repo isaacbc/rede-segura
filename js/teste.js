@@ -326,10 +326,12 @@ function painelModerador(remoto) {
     const p = sessao.participante;
     const resumo = sessao.resumo.map(r => {
       if (r.tseq === undefined) return r;
-      const evs = eventosDaTarefa(r.tarefa, r.tseq, r.participante);
-      const m = medir(evs);
+      let evs = eventosDaTarefa(r.tarefa, r.tseq, r.participante);
       const ini = evs.find(e => e.tipo === 'comecou_tarefa'), fim = evs.find(e => e.tipo === 'fim_tarefa');
       const { tseq, fim_ms, ...resto } = r;
+      /* com os relógios batendo, toques feitos depois do Alt+S/A/F (antes de o celular saber do fim) não contam */
+      if (fim && fim_ms && fim.t_cliente - fim_ms > -1000 && fim.t_cliente - fim_ms < 20000) evs = evs.filter(e => e.t_cliente <= fim_ms + 300);
+      const m = medir(evs);
       /* tempo de tarefa = do toque em "Começar" (relógio do celular) até o Alt+S/A/F do moderador.
          Celular e computador acertam o relógio pela internet; se o celular registrou o fim entre 1 s antes e 20 s
          depois do Alt+S, os relógios batem e usamos o fim do moderador (sem o atraso da consulta).
