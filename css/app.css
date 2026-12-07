@@ -579,4 +579,22 @@ body.com-painel.painel-min .stage { padding-right: 16px; }
 .mod-row { display: flex; gap: 6px; margin-top: 6px; }
 .mod-row button { flex: 1; }
 .mod-table { font-size: 12px; color: #c9d4d1; display: flex; flex-direction: column; gap: 3px; max-height: 150px; overflow-y: auto; }
+/* modo remoto: o celular desta tela é só uma cópia de referência */
+body.mod-remoto .device { opacity: .5; }
+body.mod-remoto .stage::before { content: 'Cópia de referência · o teste acontece no celular da pessoa'; position: fixed; top: 8px; left: 0; right: 360px; text-align: center; font: 500 13px Roboto, sans-serif; color: #4a5552; z-index: 2; }
+body.mod-remoto.painel-min .stage::before { right: 0; }
+.mod-status { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #2a3431; font-size: 13px; }
+.mod-status.ok { color: #8fe0bf; } .mod-status.off { color: #f0b37a; }
+.mod-status small { color: #8a9a95; }
+.mod-link { display: flex; gap: 6px; margin-top: 6px; }
+.mod-link input { font-size: 11px; color: #b9c6c2; }
+.mod-alerta { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #7a2e2e; font-size: 13px; }
 @media (max-width: 500px) { .moderador { display: none; } }
+
+/* cartão da tarefa no celular (teste remoto) */
+.cartao-tarefa { position: fixed; inset: 0; z-index: 100; background: rgba(10,30,27,.55); display: flex; align-items: center; justify-content: center; padding: 20px; font-family: Roboto, system-ui, sans-serif; }
+.cartao-box { background: #fff; border-radius: 24px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,.3); color: #171d1b; }
+.cartao-tit { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #006b60; }
+.cartao-box p { font-size: 17px; line-height: 1.45; margin: 12px 0 0; }
+.cartao-box .cartao-dica { font-size: 14px; color: #3f4946; margin-top: 16px; }
+.cartao-box button { margin-top: 20px; width: 100%; height: 48px; border: 0; border-radius: 24px; background: #006b60; color: #fff; font: 500 16px Roboto, sans-serif; }

@@ -1134,14 +1134,16 @@ function fit() {
 
 /* API para o modo moderador */
 window.App = {
-  reset() { S = estadoInicial(); stack = [{ id: 'H01', params: {} }]; overlays = []; $('#toasts').innerHTML = ''; render(true); },
+  reset() { S = estadoInicial(); stack = [{ id: 'H01', params: {} }]; overlays = []; $('#toasts').innerHTML = ''; document.querySelector('.lock')?.remove(); render(true); },
   setOnline(v) { S.online = v; S._aindaOffline = false; render(); },
   get online() { return S.online; },
   get tela() { return top().id; },
   get overlay() { return overlays.length ? overlays[overlays.length - 1].id : ''; },
   fit,
-  bloquear() {
-    if (!S.priv.pinAtivo || !S.priv.pin) { toast('Sem PIN ativo: o app abriria direto.'); return; }
+  /* silencioso: no teste remoto, sem PIN não acontece nada (o aviso denunciaria o comando do moderador) */
+  bloquear(silencioso) {
+    if (!S.priv.pinAtivo || !S.priv.pin) { if (!silencioso) toast('Sem PIN ativo: o app abriria direto.'); return; }
+    document.querySelector('.lock')?.remove();
     $('#toasts').innerHTML = ''; overlays = []; render();
     const host = $('#viewport'); let dig = '';
     const lock = document.createElement('div'); lock.className = 'lock';
