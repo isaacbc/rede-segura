@@ -11,8 +11,8 @@ Um script (`Code.gs`) faz três coisas:
 
 ## 1. Criar a planilha e colar o script
 
-1. Em https://sheets.new, crie uma planilha chamada **"Rede Segura · avaliação"**.
-2. Menu **Extensões › Apps Script**.
+1. A planilha já existe: [Rede Segura · avaliação](https://docs.google.com/spreadsheets/d/1Jnklt8bDiJsZ2HWSpbGphmWumi7ACmzgl6gRkFkaw0A/edit), com as abas `LEIA-ME` e `eventos`. Se precisar de outra, crie em https://sheets.new.
+2. Na planilha, menu **Extensões › Apps Script**.
 3. Apague o conteúdo de `Código.gs` e cole todo o conteúdo de [`Code.gs`](Code.gs). Salve (💾).
    - A linha `const FORM_ID = '19QPF…'` já aponta para a sua cópia do formulário.
 
