@@ -36,12 +36,16 @@ O procedimento completo está em `../sprint3/roteiro-moderador.md`.
 
 ## Publicar na nuvem
 
+**Versão publicada:** https://isaacbc.github.io/rede-segura/ (GitHub Pages, repositório `isaacbc/rede-segura`).
+- Para as sessões: https://isaacbc.github.io/rede-segura/?modo=teste
+- Para atualizar: copie os arquivos para o repositório e faça `git push`. O site atualiza em cerca de 1 minuto.
+
 Qualquer hospedagem de arquivos estáticos serve.
 
 - **Netlify Drop:** arraste a pasta `prototipo-html` (ou o `prototipo-rede-segura.zip`) em https://app.netlify.com/drop.
 - **GitHub Pages:** suba a pasta para um repositório e ative Settings › Pages.
 
-Para as sessões, use o link publicado com `?modo=teste` no final.
+Se usar outra hospedagem, coloque `?modo=teste` no final do link para as sessões. O Netlify Drop sem conta mostra o selo "Powered by Netlify", que cobre a barra de navegação no celular.
 
 ## Estrutura
 
