@@ -1,0 +1,65 @@
+# Rede Segura · Protótipo de alta fidelidade (HTML)
+
+Protótipo navegável do *Rede Segura* (INF01043 · IHC · UFRGS · 2026/2). Ele substitui o protótipo em Figma da Sprint 2 e já traz as correções da avaliação heurística (`../sprint3/correcoes-avaliacao-heuristica.md`).
+
+- Feito em HTML, CSS e JavaScript puros, sem instalação nem build.
+- Todos os dados são **fictícios**, e nada do que se digita sai do navegador.
+
+## Como abrir
+
+- **Local:** dê dois cliques em `index.html` (Chrome ou Edge). Precisa de internet só para carregar as fontes (Roboto e Material Symbols).
+- **No computador:** o app aparece numa moldura de celular que se ajusta à janela.
+- **No celular:** ocupa a tela inteira. Os botões de voltar do navegador e do Android voltam dentro do app.
+
+## Modo moderador (testes com usuários)
+
+Abra `index.html?modo=teste`. Aparece um painel à direita, que a pessoa participante não precisa ver: use Alt+M para minimizá-lo.
+
+| Atalho | Ação |
+|---|---|
+| Alt+1 … Alt+5 | Inicia a tarefa A–E (reinicia o app na Início) |
+| Alt+S / Alt+A / Alt+F | Encerra a tarefa: sucesso / sucesso com ajuda / falha |
+| Alt+H | Registra uma ajuda dada pelo moderador |
+| Alt+O | Liga e desliga "sem internet" |
+| Alt+L | Simula reabrir o app (tela de PIN, se houver PIN) |
+| Alt+R | Reinicia o app |
+| Alt+M | Mostra ou esconde o painel |
+
+- **O que é registrado em cada tarefa:** tempo, toques, toques fora de qualquer alvo, "voltar", telas visitadas e marcos (ex.: `salvou:ana`, `avaliacao_enviada:ana`, `pin_criado`).
+- **SEQ (1–7):** é perguntado depois de cada tarefa e registrado no painel.
+- **Onde ficam os dados:** no `localStorage` do navegador. Eles sobrevivem a recarregar a página.
+- **Exportar CSV** baixa dois arquivos, `…-resumo.csv` (uma linha por tarefa) e `…-eventos.csv` (log detalhado). Eles usam `;` e vírgula decimal para abrir direto no Excel em português.
+  - O resumo é colado na aba **tarefas** de `../sprint3/dados-avaliacao.xlsx`.
+- **Limpar sessão** apaga os registros. Use só depois de exportar.
+
+O procedimento completo está em `../sprint3/roteiro-moderador.md`.
+
+## Publicar na nuvem
+
+Qualquer hospedagem de arquivos estáticos serve.
+
+- **Netlify Drop:** arraste a pasta `prototipo-html` (ou o `prototipo-rede-segura.zip`) em https://app.netlify.com/drop.
+- **GitHub Pages:** suba a pasta para um repositório e ative Settings › Pages.
+
+Para as sessões, use o link publicado com `?modo=teste` no final.
+
+## Estrutura
+
+| Arquivo | Conteúdo |
+|---|---|
+| `index.html` | Moldura do celular e camadas (telas, overlays, avisos) |
+| `css/app.css` | Tokens Material 3 "Teal LT" e componentes |
+| `js/data.js` | Dados fictícios: profissionais, serviços, critérios, convênios |
+| `js/app.js` | Estado, roteador com pilha de histórico, telas H01–H22 / E1–E3 e overlays |
+| `js/teste.js` | Modo moderador: tarefas, log e exportação CSV |
+
+**Mapa das telas** (mesmos códigos do Figma):
+
+| Área | Telas |
+|---|---|
+| Busca | H01 Início, E3 Carregando, H03 Resultados (lista e mapa; E1 Sem resultados e E2 Sem internet são estados dela), H04 Mapa (aba) |
+| Perfis | H05 Perfil profissional, H07 Ficha do Ambulatório (SUS) |
+| Avaliação | H08–H09 Avaliar, H10 Avaliação recebida |
+| Contribuir | H11–H13 Adicionar serviço, H14 Ficha comunitária |
+| Pessoa | H15 Salvos, H16 Perfil e privacidade, H17 Cadastro profissional, H18 Minhas avaliações, H19 Serviços que adicionei |
+| Reivindicar | H20–H22 Reivindicar perfil |
