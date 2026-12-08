@@ -61,6 +61,9 @@ function descrever(el) {
   return (act + txt).trim();
 }
 
+/* barra de status falsa da moldura (só aparece no computador): toque nela não é erro de uso do app */
+const moldura = (el) => !!el?.closest?.('.statusbar');
+
 /* métricas de uma tarefa a partir da lista de eventos dela */
 function medir(evs) {
   const telas = [];
@@ -146,7 +149,7 @@ function modoParticipante() {
   }
   window.Teste = {
     log: (tipo, alvo) => reg(tipo, alvo),
-    toque(alvo, bruto) { reg(alvo ? 'toque' : 'toque_fora_do_alvo', descrever(alvo || bruto)); },
+    toque(alvo, bruto) { reg(moldura(bruto) ? 'toque_moldura' : alvo ? 'toque' : 'toque_fora_do_alvo', descrever(alvo || bruto)); },
     marco(m) { reg('marco', m); }
   };
 
@@ -229,6 +232,7 @@ function painelModerador(remoto) {
     log: (tipo, alvo) => registrar(tipo, alvo),
     toque(alvo, bruto) {
       if (!atual) return;
+      if (moldura(bruto)) { registrar('toque_moldura', descrever(bruto)); return; }
       if (alvo) { atual.toques++; registrar('toque', descrever(alvo)); }
       else { atual.fora++; registrar('toque_fora_do_alvo', descrever(bruto)); }
       painel();
@@ -326,7 +330,7 @@ function painelModerador(remoto) {
   async function exportar() {
     if (remoto) await buscarEventos();
     const p = sessao.participante;
-    const resumo = sessao.resumo.map(r => {
+    const resumo = sessao.resumo.filter(r => !remoto || r.participante === p).map(r => {
       if (r.tseq === undefined) return r;
       let evs = eventosDaTarefa(r.tarefa, r.tseq, r.participante);
       const ini = evs.find(e => e.tipo === 'comecou_tarefa'), fim = evs.find(e => e.tipo === 'fim_tarefa');
@@ -345,9 +349,9 @@ function painelModerador(remoto) {
       return { ...resto, toques: m.toques, toques_fora_do_alvo: m.fora, voltar: m.voltar, telas_visitadas: m.telas_visitadas, telas_unicas: m.telas_unicas, caminho: m.caminho.join(' > '), marcos: m.marcos.join(' | ') };
     });
     if (!resumo.length && !sessao.eventos.length) { alert('Ainda não há dados nesta sessão.'); return; }
-    let eventos = sessao.eventos.map(e => ({ origem: 'moderador', ...e }));
-    if (remoto) {
-      const doCel = Object.entries(sessao.cache).flatMap(([part, c]) => c.eventos.slice().sort(ordenar).map(e => ({ origem: 'celular', participante: part, tarefa: e.tarefa, t_ms: '', ts: iso(e.t_cliente), tipo: e.tipo, tela: e.tela, overlay: e.overlay, alvo: e.alvo })));
+    let eventos = sessao.eventos.filter(e => !remoto || e.participante === p).map(e => ({ origem: 'moderador', ...e }));
+    if (remoto) {   // só o participante atual (o cache pode guardar outros códigos usados antes)
+      const doCel = Object.entries(sessao.cache).filter(([part]) => part === p).flatMap(([part, c]) => c.eventos.slice().sort(ordenar).map(e => ({ origem: 'celular', participante: part, tarefa: e.tarefa, t_ms: '', ts: iso(e.t_cliente), tipo: e.tipo, tela: e.tela, overlay: e.overlay, alvo: e.alvo })));
       eventos = eventos.concat(doCel);
     }
     baixar(nomeArq(p, 'resumo'), csv(resumo));
